@@ -59,6 +59,14 @@ class Element(UserDict):
         self.data["binary_representation"] = value
 
     @property
+    def html_representation(self) -> Optional[str]:
+        return self.data.get("html_representation")
+
+    @html_representation.setter
+    def html_representation(self, value: str) -> None:
+        self.data["html_representation"] = value
+
+    @property
     def bbox(self) -> Optional[BoundingBox]:
         return None if self.data.get("bbox") is None else BoundingBox(*self.data["bbox"])
 

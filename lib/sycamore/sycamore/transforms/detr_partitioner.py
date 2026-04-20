@@ -23,6 +23,7 @@ from sycamore.utils.element_sort import sort_page
 from sycamore.utils.cache import Cache
 from sycamore.utils.image_utils import crop_to_bbox, extract_images_from_elements
 from sycamore.utils.import_utils import requires_modules
+from sycamore.utils.html_utils import element_to_html
 from sycamore.utils.markdown import elements_to_markdown
 from sycamore.utils.memory_debugging import display_top, gc_tensor_dump
 from sycamore.utils.pdf import convert_from_path_streamed_batched
@@ -260,7 +261,11 @@ class ArynPDFPartitioner:
                 elements.extend(page)
             if output_format == "markdown":
                 md = elements_to_markdown(elements)
-                return [text_elem(md)]
+                elem = text_elem(md)
+                elem.html_representation = element_to_html(elem)
+                return [elem]
+            for element in elements:
+                element.html_representation = element_to_html(element)
             return elements
 
     @staticmethod
@@ -286,7 +291,9 @@ class ArynPDFPartitioner:
         except Exception as e:
             raise ArynPDFPartitionerException(f"Error calling Aryn DocParse: {e}", can_retry=True)
         if (kwargs.get("output_format") == "markdown") and ((md := response_json.get("markdown")) is not None):
-            return [text_elem(md)]
+            elem = text_elem(md)
+            elem.html_representation = element_to_html(elem)
+            return [elem]
         response_json = response_json.get("elements", [])
 
         elements = []
@@ -294,6 +301,7 @@ class ArynPDFPartitioner:
             element = create_element(element_index=idx, **element_json)
             if element.binary_representation:
                 element.binary_representation = base64.b64decode(element.binary_representation)
+            element.html_representation = element_to_html(element)
             elements.append(element)
 
         return elements
